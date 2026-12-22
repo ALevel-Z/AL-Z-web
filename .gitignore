@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Production build and caches
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp
