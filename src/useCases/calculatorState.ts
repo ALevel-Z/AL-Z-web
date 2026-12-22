@@ -13,6 +13,7 @@ import {
   type Moment,
   type SyntheticScenarioPreset,
 } from "../domain";
+import { normalizeLocalizedDigits } from "../i18n/digits";
 
 export type SubjectInputRow = {
   readonly code: string;
@@ -75,11 +76,11 @@ export type SyntheticEnvelopeOutput =
  * Parse a decimal string strictly. Empty/whitespace returns null (never 0).
  */
 export function parseStrictNumber(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (trimmed.length === 0) {
+  const normalized = normalizeLocalizedDigits(raw);
+  if (normalized.length === 0) {
     return null;
   }
-  const value = Number(trimmed);
+  const value = Number(normalized);
   return Number.isFinite(value) ? value : null;
 }
 

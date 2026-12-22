@@ -5,9 +5,15 @@ import {
   formatZ,
   getSubjectByCode,
 } from "../domain";
+import { translate, type Locale } from "../i18n";
 import { evaluateSyntheticPreset } from "../useCases/calculatorState";
 
-export function SyntheticEnvelopePanel() {
+type Props = {
+  locale: Locale;
+};
+
+export function SyntheticEnvelopePanel({ locale }: Props) {
+  const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   const [presetId, setPresetId] = useState(SYNTHETIC_SCENARIO_PRESETS[0]!.id);
   const [marks, setMarks] = useState<[string, string, string]>(["75", "80", "85"]);
 
@@ -28,23 +34,20 @@ export function SyntheticEnvelopePanel() {
     <section className="panel" aria-labelledby="synthetic-heading">
       <div className="panel-header">
         <div>
-          <h2 id="synthetic-heading">Scenario Envelope Demo (Synthetic Fixture)</h2>
+          <h2 id="synthetic-heading">{t("syntheticHeading")}</h2>
           <p className="muted">{preset.description}</p>
         </div>
         <div className="badge-row">
-          <span className="badge badge-amber">Synthetic fixture — NOT official DoE data</span>
+          <span className="badge badge-amber">{t("syntheticBadge")}</span>
           <span className="badge badge-neutral">v{SYNTHETIC_FIXTURE_VERSION}</span>
         </div>
       </div>
 
       <div className="callout callout-warn" role="note">
-        <strong>Transparency notice:</strong> Official contemporary Department of Examinations raw
-        means and SDs are not bundled here. This tab uses illustrative synthetic numbers strictly to
-        demonstrate how multi-scenario Z-score envelopes work. A scenario envelope is{" "}
-        <strong>not</strong> a confidence interval or admission probability.
+        <strong>{t("syntheticNoticeTitle")}</strong> {t("syntheticNoticeBody")}
       </div>
 
-      <div className="chip-row" role="group" aria-label="Synthetic demo presets">
+      <div className="chip-row" role="group" aria-label={t("syntheticPresetsLabel")}>
         {SYNTHETIC_SCENARIO_PRESETS.map((item) => (
           <button
             key={item.id}
@@ -69,7 +72,7 @@ export function SyntheticEnvelopePanel() {
                 </span>
               </div>
               <label className="field">
-                <span>Raw mark (0–100)</span>
+                <span>{t("markLabel")}</span>
                 <input
                   type="number"
                   min="0"
@@ -97,21 +100,20 @@ export function SyntheticEnvelopePanel() {
           <div className="result-card result-ready">
             <div className="envelope-grid">
               <div>
-                <span className="result-label">Scenario low</span>
+                <span className="result-label">{t("scenarioLow")}</span>
                 <div className="result-subvalue">{formatZ(result.minZ)}</div>
               </div>
               <div>
-                <span className="result-label">Baseline synthetic Z</span>
+                <span className="result-label">{t("scenarioBaseline")}</span>
                 <div className="result-value">{formatZ(result.defaultZ)}</div>
               </div>
               <div>
-                <span className="result-label">Scenario high</span>
+                <span className="result-label">{t("scenarioHigh")}</span>
                 <div className="result-subvalue">{formatZ(result.maxZ)}</div>
               </div>
             </div>
             <p className="small muted">
-              Fixture version: <code>{SYNTHETIC_FIXTURE_VERSION}</code>. Envelope spans independent
-              per-subject minima and maxima across the synthetic scenarios shown above.
+              {t("fixtureVersionLabel")} <code>{SYNTHETIC_FIXTURE_VERSION}</code>
             </p>
           </div>
         ) : (
