@@ -18,5 +18,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "contracts", "vite.config.ts"]
+  "include": ["src", "contracts", "e2e", "vite.config.ts", "playwright.config.ts"]
 }

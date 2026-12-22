@@ -7,6 +7,10 @@ coverage/
 .vite/
 *.tsbuildinfo
 
+# Playwright test artifacts
+playwright-report/
+test-results/
+
 # Local secrets and environment overrides
 .env
 .env.*
