@@ -1,0 +1,126 @@
+{
+  "tolerance": 1e-9,
+  "subject_z": [
+    { "mark": 70, "mean": 40, "sd": 15, "expected": 2 },
+    { "mark": 40, "mean": 40, "sd": 15, "expected": 0 },
+    { "mark": 10, "mean": 40, "sd": 15, "expected": -2 },
+    { "mark": 80, "mean": 40.5, "sd": 21.6, "expected": 1.8287037037037037 },
+    { "mark": 0, "mean": 50, "sd": 25, "expected": -2 },
+    { "mark": 100, "mean": 50, "sd": 50, "expected": 1 },
+    { "mark": 0, "mean": 0, "sd": 10, "expected": 0 },
+    { "mark": 100, "mean": 100, "sd": 10, "expected": 0 }
+  ],
+  "overall": {
+    "marks": [70, 75, 80],
+    "means": [40, 45, 50],
+    "sds": [15, 15, 15],
+    "expected": 2
+  },
+  "overall_cases": [
+    {
+      "marks": [70, 75, 80],
+      "means": [40, 45, 50],
+      "sds": [15, 15, 15],
+      "expected": 2
+    },
+    {
+      "marks": [30, 45, 50],
+      "means": [45, 45, 50],
+      "sds": [15, 10, 20],
+      "expected": -0.3333333333333333
+    },
+    {
+      "marks": [75, 85, 80],
+      "means": [40.16, 46.27, 36.36],
+      "sds": [21.51, 18.11, 14.42],
+      "expected": 2.261553836808752
+    }
+  ],
+  "scenario_envelope": [
+    {
+      "marks": [75, 85, 80],
+      "scenarios": [
+        [
+          { "mean": 40, "sd": 20 },
+          { "mean": 45, "sd": 15 }
+        ],
+        [
+          { "mean": 50, "sd": 20 },
+          { "mean": 45, "sd": 25 }
+        ],
+        [
+          { "mean": 35, "sd": 15 },
+          { "mean": 40, "sd": 20 }
+        ]
+      ],
+      "expected_min": 1.7833333333333334,
+      "expected_max": 2.25
+    }
+  ],
+  "target_mark": [
+    {
+      "target": 2.0,
+      "known_marks": [70, 70],
+      "parameters": [
+        [40, 15],
+        [40, 15],
+        [40, 15]
+      ],
+      "expected_mark": 70,
+      "expected_feasible": true
+    },
+    {
+      "target": 1.5,
+      "known_marks": [70, 65],
+      "parameters": [
+        [40, 20],
+        [50, 15],
+        [45, 20]
+      ],
+      "expected_mark": 85,
+      "expected_feasible": true
+    },
+    {
+      "target": 2.0,
+      "known_marks": [70, 70],
+      "parameters": [
+        [40, 20],
+        [40, 20],
+        [40, 20]
+      ],
+      "expected_mark": 100,
+      "expected_feasible": true
+    },
+    {
+      "target": 2.5,
+      "known_marks": [50, 50],
+      "parameters": [
+        [40, 20],
+        [40, 20],
+        [40, 20]
+      ],
+      "expected_mark": 170,
+      "expected_feasible": false
+    },
+    {
+      "target": -2.0,
+      "known_marks": [80, 80],
+      "parameters": [
+        [40, 20],
+        [40, 20],
+        [40, 20]
+      ],
+      "expected_mark": -160,
+      "expected_feasible": false
+    }
+  ],
+  "invalid": [
+    { "mark": -0.01, "mean": 40, "sd": 15 },
+    { "mark": 101, "mean": 40, "sd": 15 },
+    { "mark": 50, "mean": -1, "sd": 15 },
+    { "mark": 50, "mean": 100.1, "sd": 15 },
+    { "mark": 50, "mean": 40, "sd": 0 },
+    { "mark": 50, "mean": 40, "sd": -5 },
+    { "mark": 50, "mean": 40, "sd": 50.01 }
+  ]
+}
