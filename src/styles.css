@@ -509,6 +509,10 @@ input:disabled {
   margin-bottom: 1.1rem;
 }
 
+.dataset-status-box {
+  margin-bottom: 1.1rem;
+}
+
 .info-box {
   border: 1px solid var(--border);
   border-radius: 8px;

@@ -1,12 +1,24 @@
 import { useState } from "react";
+import type { DatasetLoadResult } from "../data/datasetRepository";
 import { STREAMS, SUBJECT_CATALOG, filterSubjects, type StreamId } from "../domain";
-import { streamLabelKey, translate, type Locale } from "../i18n";
+import { streamLabelKey, translate, type Locale, type TranslationKey } from "../i18n";
 
 type Props = {
   locale: Locale;
+  datasetStatus: DatasetLoadResult;
 };
 
-export function CatalogAndSourcesPanel({ locale }: Props) {
+const DATASET_STATE_KEY_MAP: Record<DatasetLoadResult["state"], TranslationKey> = {
+  loading: "datasetStateLoading",
+  manual_only: "datasetStateManualOnly",
+  official_verified: "datasetStateOfficialVerified",
+  cached_stale: "datasetStateCachedStale",
+  incompatible: "datasetStateIncompatible",
+  unavailable: "datasetStateUnavailable",
+  experimental: "datasetStateExperimental",
+};
+
+export function CatalogAndSourcesPanel({ locale, datasetStatus }: Props) {
   const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   const [query, setQuery] = useState("");
   const [stream, setStream] = useState<StreamId>("all");
@@ -43,6 +55,25 @@ export function CatalogAndSourcesPanel({ locale }: Props) {
             .
           </p>
         </div>
+      </div>
+
+      <div className="info-box dataset-status-box">
+        <div className="badge-row">
+          <strong>{t("datasetStatusHeading")}:</strong>
+          <span
+            className={
+              datasetStatus.state === "official_verified"
+                ? "badge badge-info"
+                : datasetStatus.state === "incompatible"
+                  ? "badge badge-amber"
+                  : "badge badge-neutral"
+            }
+          >
+            {t(DATASET_STATE_KEY_MAP[datasetStatus.state])}
+          </span>
+          {datasetStatus.datasetVersion && <code>{datasetStatus.datasetVersion}</code>}
+        </div>
+        <p className="small muted">{datasetStatus.message}</p>
       </div>
 
       <div className="catalog-controls">

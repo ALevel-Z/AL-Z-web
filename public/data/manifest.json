@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "dataset_version": "0.1.0-research",
+  "release_status": "research_only",
+  "published_at": null,
+  "path": null,
+  "sha256": null,
+  "byte_length": null,
+  "min_client_schema": 1,
+  "source_review_id": null,
+  "note": "Illustrative inactive manifest, not a publishable release. No hosted path or hash asserted."
+}
