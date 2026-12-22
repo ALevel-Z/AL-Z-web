@@ -6,6 +6,7 @@ import {
   getSubjectByCode,
   type StreamId,
 } from "../domain";
+import { streamLabelKey, translate, type Locale } from "../i18n";
 import {
   evaluateManualCalculation,
   evaluateTargetMark,
@@ -13,6 +14,7 @@ import {
 } from "../useCases/calculatorState";
 
 type Props = {
+  locale: Locale;
   mode: "calculator" | "target";
   stream: StreamId;
   onStreamChange: (stream: StreamId) => void;
@@ -24,6 +26,7 @@ type Props = {
 };
 
 export function ManualCalculatorPanel({
+  locale,
   mode,
   stream,
   onStreamChange,
@@ -33,6 +36,7 @@ export function ManualCalculatorPanel({
   onTargetZChange,
   onReset,
 }: Props) {
+  const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   const filteredSubjects = filterSubjects({ stream, includeSupplementary: false });
   const manualResult = mode === "calculator" ? evaluateManualCalculation(rows) : null;
   const targetResult = mode === "target" ? evaluateTargetMark(targetZ, rows) : null;
@@ -41,27 +45,20 @@ export function ManualCalculatorPanel({
     <section className="panel" aria-labelledby="calc-heading">
       <div className="panel-header">
         <div>
-          <h2 id="calc-heading">
-            {mode === "calculator"
-              ? "Manual Z-Score Calculator"
-              : "Target Z-Score — Required Third Mark"}
-          </h2>
+          <h2 id="calc-heading">{mode === "calculator" ? t("calcHeading") : t("targetHeading")}</h2>
           <p className="muted">
-            Enter your own verified subject means and standard deviations. Calculations run locally
-            in your browser — zero marks leave your device.
+            {mode === "calculator" ? t("calcDescription") : t("targetDescription")}
           </p>
         </div>
         <div className="badge-row">
-          <span className="badge badge-info">User-supplied parameters</span>
-          <span className="badge badge-neutral">Eligibility: Not checked</span>
+          <span className="badge badge-info">{t("badgeUserSupplied")}</span>
+          <span className="badge badge-neutral">{t("badgeEligibilityNotChecked")}</span>
         </div>
       </div>
 
       <fieldset className="stream-picker">
-        <legend>
-          Stream filter (navigation shortcut only — does not validate UGC eligibility)
-        </legend>
-        <div className="chip-row" role="group" aria-label="Stream filter presets">
+        <legend>{t("streamLegend")}</legend>
+        <div className="chip-row" role="group" aria-label={t("streamGroupLabel")}>
           {STREAMS.map((item) => (
             <button
               key={item.id}
@@ -70,7 +67,7 @@ export function ManualCalculatorPanel({
               aria-pressed={stream === item.id}
               onClick={() => onStreamChange(item.id)}
             >
-              {item.label}
+              {t(streamLabelKey(item.id))}
             </button>
           ))}
         </div>
@@ -79,15 +76,15 @@ export function ManualCalculatorPanel({
       {mode === "target" && (
         <div className="target-input-bar">
           <label htmlFor="target-z-input">
-            <strong>Target overall Z-score</strong>
-            <span className="hint">Example: 1.8500</span>
+            <strong>{t("targetZLabel")}</strong>
+            <span className="hint">{t("targetZHint")}</span>
           </label>
           <input
             id="target-z-input"
             type="number"
             step="0.0001"
             inputMode="decimal"
-            placeholder="e.g. 1.7500"
+            placeholder={t("targetZPlaceholder")}
             value={targetZ}
             onChange={(e) => onTargetZChange(e.target.value)}
           />
@@ -106,15 +103,23 @@ export function ManualCalculatorPanel({
           return (
             <div key={idx} className="subject-card">
               <div className="subject-card-title">
-                <span>Subject {idx + 1}</span>
-                {isTargetSubject && <span className="badge badge-amber">Solved target</span>}
+                <span>
+                  {t("subjectLabel")} {idx + 1}
+                </span>
+                {isTargetSubject && (
+                  <span className="badge badge-amber">{t("solvedTargetBadge")}</span>
+                )}
               </div>
 
               <label className="field">
-                <span>Subject ({SUBJECT_CATALOG.length - 1} main codes)</span>
+                <span>
+                  {t("subjectCodeCountPrefix")}
+                  {SUBJECT_CATALOG.length - 1}
+                  {t("subjectCodeCountSuffix")}
+                </span>
                 <select
                   value={row.code}
-                  aria-label={`Subject ${idx + 1} selector`}
+                  aria-label={`${t("subjectLabel")} ${idx + 1}`}
                   onChange={(e) => onRowChange(idx, { code: e.target.value })}
                 >
                   {options.map((subject) => (
@@ -127,7 +132,7 @@ export function ManualCalculatorPanel({
 
               <div className="numeric-row">
                 <label className="field">
-                  <span>{isTargetSubject ? "Mark (solved)" : "Raw mark (0–100)"}</span>
+                  <span>{isTargetSubject ? t("markSolvedLabel") : t("markLabel")}</span>
                   <input
                     type="number"
                     min="0"
@@ -135,14 +140,14 @@ export function ManualCalculatorPanel({
                     step="0.1"
                     inputMode="decimal"
                     disabled={isTargetSubject}
-                    placeholder={isTargetSubject ? "Auto-solved" : "0 – 100"}
+                    placeholder={isTargetSubject ? t("markAutoSolved") : t("markPlaceholder")}
                     value={isTargetSubject ? "" : row.mark}
                     onChange={(e) => onRowChange(idx, { mark: e.target.value })}
                   />
                 </label>
 
                 <label className="field">
-                  <span>Mean μ (0–100)</span>
+                  <span>{t("meanLabel")}</span>
                   <input
                     type="number"
                     min="0"
@@ -156,7 +161,7 @@ export function ManualCalculatorPanel({
                 </label>
 
                 <label className="field">
-                  <span>SD σ (0–50)</span>
+                  <span>{t("sdLabel")}</span>
                   <input
                     type="number"
                     min="0.01"
@@ -176,12 +181,9 @@ export function ManualCalculatorPanel({
 
       <div className="action-bar">
         <button type="button" className="btn-secondary" onClick={onReset}>
-          Clear inputs
+          {t("clearInputs")}
         </button>
-        <span className="muted small">
-          General English (13), Common General Test, and GIT are excluded from the 3-subject
-          Z-score.
-        </span>
+        <span className="muted small">{t("excludedSubjectsNote")}</span>
       </div>
 
       <div className="result-region" aria-live="polite">
@@ -189,15 +191,12 @@ export function ManualCalculatorPanel({
           <div className="result-card result-ready">
             <div className="result-hero">
               <div>
-                <span className="result-label">Overall 3-subject Z-score</span>
+                <span className="result-label">{t("overallZLabel")}</span>
                 <div className="result-value">{formatZ(manualResult.overallZ)}</div>
               </div>
               <div className="result-meta">
-                <span className="badge badge-info">User-supplied parameters</span>
-                <p className="small muted">
-                  Computed at full precision; displayed to 4 decimal places. Not an official DoE
-                  result.
-                </p>
+                <span className="badge badge-info">{t("badgeUserSupplied")}</span>
+                <p className="small muted">{t("resultPrecisionNote")}</p>
               </div>
             </div>
 
@@ -205,12 +204,12 @@ export function ManualCalculatorPanel({
               <table>
                 <thead>
                   <tr>
-                    <th>Code</th>
-                    <th>Subject</th>
-                    <th>Mark</th>
-                    <th>Mean (μ)</th>
-                    <th>SD (σ)</th>
-                    <th>Subject Z</th>
+                    <th>{t("colCode")}</th>
+                    <th>{t("colSubject")}</th>
+                    <th>{t("colMark")}</th>
+                    <th>{t("colMean")}</th>
+                    <th>{t("colSd")}</th>
+                    <th>{t("colSubjectZ")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -256,12 +255,12 @@ export function ManualCalculatorPanel({
               targetResult.feasible ? "result-card result-ready" : "result-card result-warn"
             }
           >
-            <span className="result-label">Required mark in {targetResult.targetSubjectName}</span>
+            <span className="result-label">
+              {t("requiredMarkLabel")} {targetResult.targetSubjectName}
+            </span>
             <div className="result-value">{targetResult.requiredMark.toFixed(2)} / 100</div>
             <p className="small">
-              {targetResult.feasible
-                ? "Feasible within [0, 100] under your supplied parameters."
-                : "Outside [0, 100] under these supplied parameters. This indicates infeasibility only under the entered parameters, not official exam impossibility."}
+              {targetResult.feasible ? t("feasibleNote") : t("infeasibleNote")}
             </p>
           </div>
         )}
