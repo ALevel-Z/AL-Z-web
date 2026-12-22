@@ -1,0 +1,18 @@
+{
+  "name": "AL-Z — Sri Lankan G.C.E. A/L Z-Score & Analytics",
+  "short_name": "AL-Z",
+  "description": "Offline-first Z-score calculator and subject catalog for Sri Lankan G.C.E. Advanced Level students.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fa",
+  "theme_color": "#0f243e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

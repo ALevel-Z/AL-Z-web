@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CatalogAndSourcesPanel } from "./components/CatalogAndSourcesPanel";
 import { ManualCalculatorPanel } from "./components/ManualCalculatorPanel";
 import { SyntheticEnvelopePanel } from "./components/SyntheticEnvelopePanel";
+import { loadDatasetFromManifest, type DatasetLoadResult } from "./data/datasetRepository";
 import { STREAMS, type StreamId } from "./domain";
 import { LOCALE_OPTIONS, translate, useLocale } from "./i18n";
 import { createDefaultRows, type SubjectInputRow } from "./useCases/calculatorState";
@@ -50,6 +51,25 @@ export function App() {
   const [rows, setRows] = useState<SubjectInputRow[]>(initial.rows);
   const [targetZ, setTargetZ] = useState<string>(initial.targetZ);
   const [saveLocally, setSaveLocally] = useState<boolean>(initial.optIn);
+  const [datasetStatus, setDatasetStatus] = useState<DatasetLoadResult>({
+    state: "loading",
+    datasetVersion: null,
+    bundle: null,
+    manifest: null,
+    message: "Checking static dataset manifest...",
+  });
+
+  useEffect(() => {
+    let active = true;
+    void loadDatasetFromManifest().then((result) => {
+      if (active) {
+        setDatasetStatus(result);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -185,13 +205,18 @@ export function App() {
           />
         )}
         {activeTab === "scenarios" && <SyntheticEnvelopePanel locale={locale} />}
-        {activeTab === "catalog" && <CatalogAndSourcesPanel locale={locale} />}
+        {activeTab === "catalog" && (
+          <CatalogAndSourcesPanel locale={locale} datasetStatus={datasetStatus} />
+        )}
       </main>
 
       <footer className="site-footer">
         <div className="container footer-inner">
           <span>{t("footerLeft")}</span>
-          <span>{t("footerRight")}</span>
+          <span>
+            {t("footerRight")}
+            {datasetStatus.datasetVersion ? ` · ${datasetStatus.datasetVersion}` : ""}
+          </span>
         </div>
       </footer>
     </div>
